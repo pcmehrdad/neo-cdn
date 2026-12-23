@@ -41,4 +41,4 @@ A key uploaded as `2024/a.png` into bucket `mybucket` is served at every route t
 ## Related projects
 
 - [`pcmehrdad/neocdn-media-offload`](https://github.com/pcmehrdad/neocdn-media-offload) — WordPress media offload plugin for NeoCDN.
-- NeoFS — sibling private file-distribution project. NeoCDN is an independent codebase that shares its port/layout conventions.
+- [`pcmehrdad/neo-fs`](https://github.com/pcmehrdad/neo-fs) — sibling private file-distribution project. NeoCDN is an independent codebase that shares its port/layout conventions.

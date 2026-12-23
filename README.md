@@ -17,7 +17,7 @@ Self-hosted **public CDN** with:
 - **Image transforms** (`w`/`h`/`fit`/`q`) with local on-disk derivative cache
 - Three ports when clustered: `api` / `serve` / `sync` (NeoFS-inspired)
 
-Sibling project: **NeoFS** (private tokenized file distribution). NeoCDN is a **new** Go codebase — not a fork.
+Sibling project: [**NeoFS**](https://github.com/pcmehrdad/neo-fs) (private tokenized file distribution). NeoCDN is a **new** Go codebase — not a fork.
 
 **WordPress plugin:** [`pcmehrdad/neocdn-media-offload`](https://github.com/pcmehrdad/neocdn-media-offload) (separate repo).
 
