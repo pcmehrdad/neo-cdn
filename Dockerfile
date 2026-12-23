@@ -23,7 +23,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath \
     -o /out/neo-cdn .
 
 # ---- Runtime stage ----
-FROM alpine:3.22
+FROM alpine:3.25
 
 LABEL maintainer="Mehrdad Amini" \
       description="NeoCDN — public multi-master CDN with S3 API" \
