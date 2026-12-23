@@ -113,10 +113,9 @@ docker compose -f docker-compose.cluster.yml up --build
 2. `go vet ./...`
 3. `go test -race -count=1 ./...`
 4. `CGO_ENABLED=0 go build -trimpath`
-5. `govulncheck ./...`
-6. Docker image build plus a `/health` smoke test asserting the injected version
+5. Docker image build (no push)
 
-Run the first four locally before opening a pull request:
+Run the Go checks locally before opening a pull request:
 
 ```bash
 make fmt-check vet test-race
