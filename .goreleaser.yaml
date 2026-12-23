@@ -1,0 +1,48 @@
+version: 2
+
+project_name: neo-cdn
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: neo-cdn
+    main: .
+    binary: neo-cdn
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/pcmehrdad/neo-cdn/internal/version.Version={{ .Version }} -X github.com/pcmehrdad/neo-cdn/internal/version.Commit={{ .FullCommit }} -X github.com/pcmehrdad/neo-cdn/internal/version.BuildDate={{ .Date }}
+
+archives:
+  - id: default
+    formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+      - CHANGELOG.md
+      - example.env
+      - configs/config.yaml
+      - configs/cluster/*.yaml
+      - scripts/bootstrap.sh
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"

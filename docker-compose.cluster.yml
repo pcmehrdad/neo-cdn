@@ -1,0 +1,75 @@
+# Two-node NeoCDN cluster for Phase 5 sync demos.
+#
+# Usage:
+#   docker compose -f docker-compose.cluster.yml up --build
+#
+# Host ports:
+#   node-a: API 4101, serve 4102, sync 4103
+#   node-b: API 4201, serve 4202, sync 4203
+#
+# Smoke (from host, path-style) — see README AWS CLI section.
+
+networks:
+  neo-cdn-cluster:
+    driver: bridge
+
+services:
+  neo-cdn-a:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME:-neo-cdn}_a
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      TZ: ${DC_TZ:-UTC}
+    ports:
+      - "4101:4101"
+      - "4102:4102"
+      - "4103:4103"
+    volumes:
+      - ./data-a:/app/data
+      - ./configs/cluster/node-a.yaml:/app/config.yaml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:4101/health || exit 1"]
+      start_period: 10s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+    networks:
+      - neo-cdn-cluster
+
+  neo-cdn-b:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME:-neo-cdn}_b
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      TZ: ${DC_TZ:-UTC}
+    ports:
+      - "4201:4101"
+      - "4202:4102"
+      - "4203:4103"
+    volumes:
+      - ./data-b:/app/data
+      - ./configs/cluster/node-b.yaml:/app/config.yaml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:4101/health || exit 1"]
+      start_period: 10s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+    networks:
+      - neo-cdn-cluster

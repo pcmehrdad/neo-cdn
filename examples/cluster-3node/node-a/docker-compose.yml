@@ -1,0 +1,32 @@
+networks:
+  neo-cdn-network:
+    driver: bridge
+
+services:
+  neo-cdn:
+    image: ghcr.io/pcmehrdad/neo-cdn:latest
+    container_name: ${COMPOSE_PROJECT_NAME:-neo-cdn}_app
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      TZ: ${DC_TZ:-UTC}
+    ports:
+      - "${DC_API_PORT:-4001}:4001"     # S3 API + /ops — restrict via host firewall
+      - "${DC_SERVE_PORT:-4002}:4002"   # public CDN (reverse proxy)
+      - "${DC_SYNC_PORT:-4003}:4003"    # peer sync — firewall allow peer IPs only
+    volumes:
+      - ./data:/app/data
+      - ./configs/config.yaml:/app/config.yaml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:4001/health || exit 1"]
+      start_period: 10s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+    networks:
+      - neo-cdn-network

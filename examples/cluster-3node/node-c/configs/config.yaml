@@ -1,0 +1,92 @@
+# NeoCDN cluster example — node-c (203.0.113.12)
+# Public CDN: https://cdn-c.example.com/
+
+node:
+  id: "node-c"
+  name: "neo-cdn-c"
+
+server:
+  api_port: "4001"
+  serve_port: "4002"
+  sync_port: "4003"
+  shutdown_timeout: "15s"
+  max_upload_size: 5368709120 # 5 GiB
+  trusted_proxies:
+    - "10.0.0.0/8"
+    - "172.16.0.0/12"
+    - "127.0.0.1/32"
+
+storage:
+  data_dir: "/app/data"
+
+metadata:
+  db_path: "/app/data/.neocdn/meta.db"
+
+s3:
+  region: "us-east-1"
+  default_bucket: "mybucket"
+  strip_prefixes:
+    - "wp-content/uploads/"
+  credentials:
+    - access_key: "CHANGE_ME_ACCESS_KEY"
+      secret_key: "CHANGE_ME_SECRET_KEY"
+
+routes:
+  # Primary public host (TLS terminated at reverse proxy → :4002)
+  - host: "cdn-c.example.com"
+    base_path: "/"
+    bucket: "mybucket"
+  - host: "cdn-c.example.com"
+    base_path: "/myfiles/"
+    bucket: "mybucket"
+  # Direct IP / local checks
+  - host: "203.0.113.12"
+    base_path: "/"
+    bucket: "mybucket"
+  - host: "localhost"
+    base_path: "/"
+    bucket: "mybucket"
+  - host: "127.0.0.1"
+    base_path: "/"
+    bucket: "mybucket"
+
+transforms:
+  enabled: true
+  max_width: 4096
+  max_height: 4096
+  max_pixels: 20000000
+  quality_min: 40
+  quality_max: 90
+  allow_upscale: false
+  allowed_fit: ["cover", "contain", "inside"]
+  allowed_source_types:
+    - "image/jpeg"
+    - "image/png"
+    - "image/webp"
+    - "image/gif"
+
+caching:
+  originals_max_age_seconds: 31536000
+  derivatives_max_age_seconds: 31536000
+  send_immutable: false
+
+cluster:
+  sync_psk: "CHANGE_ME_SYNC_PSK"
+  advertise_url: "http://203.0.113.12:4003"
+  pull_interval: "15s"
+  peers:
+    - id: "node-a"
+      sync_url: "http://203.0.113.10:4003"
+    - id: "node-b"
+      sync_url: "http://203.0.113.11:4003"
+
+ops:
+  token: "CHANGE_ME_OPS_TOKEN"
+
+rate_limit:
+  serve_rps_per_ip: 60
+  transform_miss_rps_per_ip: 5
+
+log:
+  level: "info"
+  format: "text"

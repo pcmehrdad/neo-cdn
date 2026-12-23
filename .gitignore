@@ -1,0 +1,34 @@
+# Runtime data / cache
+/data/*
+!/data/.gitkeep
+/data-a/
+/data-b/
+examples/*/*/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Local env
+.env
+*.env.local
+
+# Build artifacts
+/neocdn
+/neo-cdn
+/NeoCDN
+/dist/
+*.exe
+*.test
+*.out
+*.zip
+coverage.*
+
+# Local WordPress test install
+wordpress/
+
+# Editors / agents
+.claude/
+.cursor/
+.idea/
+.vscode/
+.DS_Store

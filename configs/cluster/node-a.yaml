@@ -1,0 +1,75 @@
+# NeoCDN node-a (cluster demo).
+# Ports inside container stay 4101/4102/4103; compose maps host ports.
+
+node:
+  id: "node-a"
+  name: "neo-cdn-a"
+
+server:
+  api_port: "4101"
+  serve_port: "4102"
+  sync_port: "4103"
+  shutdown_timeout: "15s"
+  max_upload_size: 5368709120
+
+storage:
+  data_dir: "./data"
+
+metadata:
+  db_path: ""
+
+s3:
+  region: "us-east-1"
+  default_bucket: "mybucket"
+  strip_prefixes:
+    - "wp-content/uploads/"
+  credentials:
+    - access_key: "dev-access"
+      secret_key: "dev-secret-change-me"
+
+routes:
+  - host: "localhost"
+    base_path: "/myfiles/"
+    bucket: "mybucket"
+  - host: "127.0.0.1"
+    base_path: "/myfiles/"
+    bucket: "mybucket"
+
+transforms:
+  enabled: true
+  max_width: 4096
+  max_height: 4096
+  max_pixels: 20000000
+  quality_min: 40
+  quality_max: 90
+  allow_upscale: false
+  allowed_fit: ["cover", "contain", "inside"]
+  allowed_source_types:
+    - "image/jpeg"
+    - "image/png"
+    - "image/webp"
+    - "image/gif"
+
+caching:
+  originals_max_age_seconds: 31536000
+  derivatives_max_age_seconds: 31536000
+  send_immutable: false
+
+cluster:
+  sync_psk: "cluster-psk-change-me"
+  advertise_url: "http://neo-cdn-a:4103"
+  pull_interval: "10s"
+  peers:
+    - id: "node-b"
+      sync_url: "http://neo-cdn-b:4103"
+
+ops:
+  token: "cluster-ops-token-change-me"
+
+rate_limit:
+  serve_rps_per_ip: 60
+  transform_miss_rps_per_ip: 5
+
+log:
+  level: "info"
+  format: "text"
